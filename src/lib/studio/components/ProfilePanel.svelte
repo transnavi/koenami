@@ -139,7 +139,8 @@
 			border-right: 0;
 			border-bottom: 1px solid var(--line);
 		}
-		.profile-panel.verdict-hidden {
+		.profile-panel.verdict-hidden,
+		:global([data-hide-verdict='1']) .profile-panel {
 			grid-template-areas: 'indicators fit';
 		}
 		.profile-heading,

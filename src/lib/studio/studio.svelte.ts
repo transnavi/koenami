@@ -104,11 +104,12 @@ export class StudioState {
 	setHideVerdict(value: boolean) {
 		this.hideVerdict = value;
 		writeHideVerdict(value);
-		const input =
-			typeof document !== 'undefined'
-				? (document.getElementById('hide-verdict') as HTMLInputElement | null)
-				: null;
-		if (input) input.checked = value;
+		if (typeof document !== 'undefined') {
+			if (value) document.documentElement.dataset.hideVerdict = '1';
+			else delete document.documentElement.dataset.hideVerdict;
+			const input = document.getElementById('hide-verdict') as HTMLInputElement | null;
+			if (input) input.checked = value;
+		}
 	}
 
 	/* Apply a light/dark/system preference: remember it, resolve it onto the document (the
