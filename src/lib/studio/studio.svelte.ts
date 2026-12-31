@@ -31,6 +31,7 @@ import type { Features } from '$lib/space';
 import { getContext, setContext } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 
+import { readHideVerdict, writeHideVerdict } from './preferences';
 import type { Clip, Detail, PCM, SimilarSpeaker, Snapshot, Take, Words } from './types';
 
 export type Theme = 'light' | 'dark' | 'system';
@@ -98,6 +99,17 @@ export class StudioState {
 	languages = $state.raw<LanguageOption[]>([]);
 	theme = $state<Theme>(savedTheme());
 	dark = $state(themeIsDark());
+	hideVerdict = $state(readHideVerdict());
+
+	setHideVerdict(value: boolean) {
+		this.hideVerdict = value;
+		writeHideVerdict(value);
+		const input =
+			typeof document !== 'undefined'
+				? (document.getElementById('hide-verdict') as HTMLInputElement | null)
+				: null;
+		if (input) input.checked = value;
+	}
 
 	/* Apply a light/dark/system preference: remember it, resolve it onto the document (the
 	   views repaint via their own `data-theme` observers), and keep the settings dialog's

@@ -377,6 +377,7 @@
 	"settings_download_all": "모두 다운로드",
 	"settings_export": "측정값 내보내기",
 	"settings_heading": "설정",
+	"settings_hide_verdict": "판정 숨기기",
 	"settings_live_shape": "실시간 표시 구간 길이",
 	"settings_live_window": "실시간 분석 구간 길이",
 	"settings_normalize": "재생 음량 맞추기",

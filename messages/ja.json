@@ -377,6 +377,7 @@
 	"settings_download_all": "まとめてダウンロード",
 	"settings_export": "測定値を書き出す",
 	"settings_heading": "設定",
+	"settings_hide_verdict": "判定を隠す",
 	"settings_live_shape": "リアルタイムに表示する時間",
 	"settings_live_window": "リアルタイムの解析時間",
 	"settings_normalize": "再生音量をそろえる",

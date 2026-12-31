@@ -32,7 +32,13 @@
 	let bands = $derived(available ? studio.scorer!.bands : null);
 </script>
 
-<button id="verdict-readout" class="verdict-readout" title={m.toolbar_share()} disabled={!result}>
+<button
+	id="verdict-readout"
+	class="verdict-readout"
+	title={m.toolbar_share()}
+	disabled={!result}
+	onclick={() => document.getElementById('share-button')?.click()}
+>
 	<span class="verdict-head">
 		<span>{m.verdict_heading()}</span>
 		<svg aria-hidden="true"><use href="#i-share"></use></svg>

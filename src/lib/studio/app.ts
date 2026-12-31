@@ -132,6 +132,8 @@ export function mountStudio(state: State): () => void {
 	$('theme-select').onchange = (e) =>
 		state.setTheme((e.target as HTMLSelectElement).value as Theme);
 	$<HTMLSelectElement>('theme-select').value = state.theme;
+	$('hide-verdict').onchange = (e) => state.setHideVerdict((e.target as HTMLInputElement).checked);
+	$<HTMLInputElement>('hide-verdict').checked = state.hideVerdict;
 	for (const b of document.querySelectorAll<HTMLElement>('[data-close]'))
 		b.onclick = () => b.closest('dialog')!.close();
 	for (const d of document.querySelectorAll('dialog'))
@@ -2567,7 +2569,6 @@ export function mountStudio(state: State): () => void {
 	}
 	let shareImage: File | null = null;
 	const ageEstimates = new Map<string, { estimate: number; windowRange: [number, number] }>();
-	$('verdict-readout').onclick = () => $('share-button').click();
 	$('verdict-help').onclick = () => {
 		const s = state.scorer;
 		openHelp(
