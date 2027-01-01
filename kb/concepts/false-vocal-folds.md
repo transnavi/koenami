@@ -1,11 +1,11 @@
 ---
 type: concept
-title: "False vocal folds, fullness, and purity (仮声帯・充实度・声の純度)"
+title: "False vocal folds, fullness, and purity (仮声帯・充実度・声の純度)"
 aliases: ["false-vocal-folds", "ventricular-folds", "fvf", "fullness", "overfull", "underfull", "仮声帯"]
 wikipedia: ["Ventricular fold"]
 ---
 
-# False vocal folds, fullness, and purity (仮声帯・充实度・声の純度)
+# False vocal folds, fullness, and purity (仮声帯・充実度・声の純度)
 
 Perceptual balance between vocal tract size and vocal weight (**fullness**), and freedom from unwanted supraglottic interference (**purity**), especially constriction of the **false vocal folds** (ventricular folds) directly above the true vocal folds.
 
@@ -20,7 +20,7 @@ Perceptual balance between vocal tract size and vocal weight (**fullness**), and
 **False vocal fold (FVF) constriction and purity.**
 - The false vocal folds (ventricular folds) sit just above the true vocal folds and adduct for airway protection during swallowing or breath-holding; they remain retracted in efficient speech [[sumi-fvf]].
 - Learners who force rapid resonance shifts, use "swallow-and-hold" larynx cues, or push loud whispers can recruit the false vocal folds, creating either **FVF closure conflation** (false folds squeezing during true-fold closure) or **passive FVF constriction** (persistent roughness, tightness, and fatigue) [[sumi-fvf]] [[sumi-questionable-exercises]].
-- Community purity checks include very light breath-hold glottal taps (a loud, harsh pop indicates FVF involvement) and quiet, silent breathing into a relaxed sighing "ah" or light unconstricted hum to release supraglottic squeezing [[sumi-fvf]].
+- Sumi's wiki describes tentative community self-checks — very light breath-hold glottal taps (suggesting an easily heard pop "probably" reflects FVF involvement) and quiet, silent breathing into a relaxed sighing "ah" or light unconstricted hum — while excluding the page from navigation pending more accurate resources [[sumi-fvf]].
 - Related tract artifacts grouped under purity include **knödel** (tongue-root retraction producing a muffled "Kermit" quality), tongue obstruction, and excessive breathiness [[selene-archive]] [[sumi-vocal-gender]].
 
 ## Contested or unclear
