@@ -3,7 +3,8 @@
 How the studio's closest-to-you order turns distances into a ranking of reference speakers, and
 whether that ranking follows a deliberate change of voice. It builds on
 `jvs-similarity.md`, which chose the representation: the layer-3 timbre descriptor
-(`perception.timbre`, descriptor `wavlm-l3-int8-v2`). Aggregate results are in
+(`perception.timbre`, originally `wavlm-l3-int8-v2`; the studio now ships the distilled
+`student-l3-v1` model evaluated in `timbre-student.md` with the same 0.75 blend). Aggregate results are in
 `ranking-library.json` (from `research_ranking.py`) and `ranking-voice-changes.json` (from
 `research_voice_changes.py`); each records the sha256 of the script that wrote it.
 
