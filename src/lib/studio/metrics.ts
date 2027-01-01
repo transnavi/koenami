@@ -2,8 +2,30 @@
    speakers. Pure: the profile panel's components render it. */
 import { message, messages } from '$lib/i18n';
 import { AXES, clamp, finite, quantile } from '$lib/math';
+import { m } from '$lib/paraglide/messages';
 import type { MetricKey } from '$lib/score';
 import type { Features } from '$lib/space';
+
+export type ReferenceGroup = 'male' | 'female' | 'all';
+
+/* Which reference speaker distribution the profile bands and density readout compare against:
+   male or female speakers for those references, and all representative speakers for androgynous,
+   custom, or other references so non-binary voices are never scaled against female references. */
+export function referenceGroupFor(group?: string | null): ReferenceGroup {
+	if (group === 'male' || group === 'female') return group;
+	return 'all';
+}
+
+export function referenceGroupLabel(group: ReferenceGroup): string {
+	return group === 'male' ? m.group_male() : group === 'female' ? m.group_female() : m.group_all();
+}
+
+export function referenceSpeakersFor<T extends { group?: string }>(
+	representatives: readonly T[],
+	group: ReferenceGroup
+): T[] {
+	return group === 'all' ? [...representatives] : representatives.filter((c) => c.group === group);
+}
 
 export type HelpEntry = {
 	label: string;
