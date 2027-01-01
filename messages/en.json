@@ -384,6 +384,7 @@
 	"settings_download_all": "Download all",
 	"settings_export": "Export measurements",
 	"settings_heading": "Settings",
+	"settings_hide_verdict": "Hide verdict",
 	"settings_live_shape": "Real-time trail length",
 	"settings_live_window": "Real-time analysis window",
 	"settings_normalize": "Normalize playback volume",

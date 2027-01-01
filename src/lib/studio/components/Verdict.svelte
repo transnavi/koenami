@@ -1,6 +1,5 @@
 <!-- The verdict readout: the word and the signed score for the listener's measurement, or what
-     is missing for one, on the scale with the two groups' bands. Clicking it opens the share card
-     (the controller wires #verdict-readout to the share button until the share dialog moves). -->
+     is missing for one, on the scale with the two groups' bands. Clicking it opens the share card. -->
 <script lang="ts">
 	import { clamp } from '$lib/math';
 	import { m } from '$lib/paraglide/messages';
@@ -32,7 +31,13 @@
 	let bands = $derived(available ? studio.scorer!.bands : null);
 </script>
 
-<button id="verdict-readout" class="verdict-readout" title={m.toolbar_share()} disabled={!result}>
+<button
+	id="verdict-readout"
+	class="verdict-readout"
+	title={m.toolbar_share()}
+	disabled={!result}
+	onclick={() => document.getElementById('share-button')?.click()}
+>
 	<span class="verdict-head">
 		<span>{m.verdict_heading()}</span>
 		<svg aria-hidden="true"><use href="#i-share"></use></svg>
@@ -234,5 +239,10 @@
 		.verdict-ends {
 			display: none;
 		}
+	}
+
+	/* Hide prerendered verdict before Svelte hydrates when voice-hide-verdict is saved. */
+	:global([data-hide-verdict='1']) .verdict-readout {
+		display: none;
 	}
 </style>

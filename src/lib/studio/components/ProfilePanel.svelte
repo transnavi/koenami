@@ -14,8 +14,14 @@
 	const studio = useStudio();
 </script>
 
-<aside class="profile-panel" aria-label={m.profile_aria()}>
-	<Verdict />
+<aside
+	class="profile-panel"
+	class:verdict-hidden={studio.hideVerdict}
+	aria-label={m.profile_aria()}
+>
+	{#if !studio.hideVerdict}
+		<Verdict />
+	{/if}
 	<div class="profile-heading">{m.profile_heading()}</div>
 	<ProfileChart />
 	<div class="profile-legend">
@@ -132,6 +138,10 @@
 			padding: 6px 8px;
 			border-right: 0;
 			border-bottom: 1px solid var(--line);
+		}
+		.profile-panel.verdict-hidden,
+		:global([data-hide-verdict='1']) .profile-panel {
+			grid-template-areas: 'indicators fit';
 		}
 		.profile-heading,
 		.profile-legend {

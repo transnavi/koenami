@@ -36,6 +36,7 @@ import {
 	referenceSpeakersFor,
 	type ReferenceGroup
 } from './metrics';
+import { readHideVerdict, writeHideVerdict } from './preferences';
 import type { Clip, Detail, PCM, SimilarSpeaker, Snapshot, Take, Words } from './types';
 
 export type Theme = 'light' | 'dark' | 'system';
@@ -103,6 +104,18 @@ export class StudioState {
 	languages = $state.raw<LanguageOption[]>([]);
 	theme = $state<Theme>(savedTheme());
 	dark = $state(themeIsDark());
+	hideVerdict = $state(readHideVerdict());
+
+	setHideVerdict(value: boolean) {
+		this.hideVerdict = value;
+		writeHideVerdict(value);
+		if (typeof document !== 'undefined') {
+			if (value) document.documentElement.dataset.hideVerdict = '1';
+			else delete document.documentElement.dataset.hideVerdict;
+			const input = document.getElementById('hide-verdict') as HTMLInputElement | null;
+			if (input) input.checked = value;
+		}
+	}
 
 	/* Apply a light/dark/system preference: remember it, resolve it onto the document (the
 	   views repaint via their own `data-theme` observers), and keep the settings dialog's

@@ -377,6 +377,7 @@
 	"settings_download_all": "全部下载",
 	"settings_export": "导出测量值",
 	"settings_heading": "设置",
+	"settings_hide_verdict": "隐藏判定",
 	"settings_live_shape": "实时显示时长",
 	"settings_live_window": "实时分析时长",
 	"settings_normalize": "统一播放音量",
