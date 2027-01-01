@@ -111,7 +111,7 @@
 	"group_favorites": "★ 收藏",
 	"group_female": "女性化声音",
 	"group_male": "男性化声音",
-	"help_band": "{group}的参考声音 · 中间80%",
+	"help_band": "{group}参考 · 中间80%",
 	"help_band_range": "{low}~{high}",
 	"help_female_band": "女性化参考声音 · 中间80%",
 	"help_male_band": "男性化参考声音 · 中间80%",

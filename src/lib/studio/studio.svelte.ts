@@ -1,4 +1,3 @@
-import { m } from '$lib/paraglide/messages';
 import { gateFailure, type ScoreResult, type Scorer } from '$lib/score';
 import type { Side } from '$lib/signals';
 import type { Features } from '$lib/space';
@@ -31,6 +30,12 @@ import type { Features } from '$lib/space';
 import { getContext, setContext } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 
+import {
+	referenceGroupFor,
+	referenceGroupLabel,
+	referenceSpeakersFor,
+	type ReferenceGroup
+} from './metrics';
 import { readHideVerdict, writeHideVerdict } from './preferences';
 import type { Clip, Detail, PCM, SimilarSpeaker, Snapshot, Take, Words } from './types';
 
@@ -138,19 +143,16 @@ export class StudioState {
 	}
 
 	/* What the profile panel shows: the listener's measurement (the selected range, else the
-	   whole take), both voices' features, and the reference speakers of the selected reference's
-	   group, against which the indicators are scaled. */
+	   whole take), both voices' features, and the reference speakers against which the indicators
+	   are scaled (the selected reference's group for male/female, or all representatives for
+	   androgynous and other references). */
 	readonly measurement = $derived(this.own || this.ownFull);
 	readonly ownFeatures = $derived<Features>(this.own?.features || {});
 	readonly refFeatures = $derived<Features>(this.ref?.features || {});
-	readonly referenceGroup = $derived<'male' | 'female'>(
-		this.selected?.group === 'male' ? 'male' : 'female'
-	);
-	readonly referenceGroupLabel = $derived(
-		this.referenceGroup === 'male' ? m.group_male() : m.group_female()
-	);
+	readonly referenceGroup = $derived<ReferenceGroup>(referenceGroupFor(this.selected?.group));
+	readonly referenceGroupLabel = $derived(referenceGroupLabel(this.referenceGroup));
 	readonly referenceSpeakers = $derived(
-		this.representatives.filter((c) => c.group === this.referenceGroup)
+		referenceSpeakersFor(this.representatives, this.referenceGroup)
 	);
 	/* The first quality check the measurement fails, once it is analysed and the language has a
 	   scorer; null when it passes or cannot be checked yet. */

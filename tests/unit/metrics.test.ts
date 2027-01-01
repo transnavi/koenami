@@ -1,5 +1,13 @@
 import { AXES } from '@app/math';
-import { indicator, METRICS, spread } from '@app/studio/metrics';
+import { m } from '@app/paraglide/messages';
+import {
+	indicator,
+	METRICS,
+	referenceGroupFor,
+	referenceGroupLabel,
+	referenceSpeakersFor,
+	spread
+} from '@app/studio/metrics';
 import { describe, it, expect } from 'vitest';
 
 const f0 = METRICS.find((metric) => metric.key === 'f0')!;
@@ -40,5 +48,45 @@ describe('metric indicators', () => {
 		const row = indicator(s, { f0: 200 }, {});
 		expect(row.ownAt).toBeCloseTo(onAxis(200));
 		expect(row.band!.width).toBe(0);
+	});
+});
+
+describe('reference group band selection', () => {
+	const reps = [
+		{ group: 'male', features: { f0: 110 } },
+		{ group: 'male', features: { f0: 130 } },
+		{ group: 'female', features: { f0: 210 } },
+		{ group: 'female', features: { f0: 230 } }
+	];
+
+	it('maps male and female to their own group and androgynous or other groups to all', () => {
+		expect(referenceGroupFor('male')).toBe('male');
+		expect(referenceGroupFor('female')).toBe('female');
+		expect(referenceGroupFor('androgynous')).toBe('all');
+		expect(referenceGroupFor('custom')).toBe('all');
+		expect(referenceGroupFor('research')).toBe('all');
+		expect(referenceGroupFor(undefined)).toBe('all');
+		expect(referenceGroupFor(null)).toBe('all');
+	});
+
+	it('uses localized group labels for male, female, and all references', () => {
+		expect(referenceGroupLabel('male')).toBe(m.group_male());
+		expect(referenceGroupLabel('female')).toBe(m.group_female());
+		expect(referenceGroupLabel('all')).toBe(m.group_all());
+	});
+
+	it('scales androgynous reference bands across all representatives instead of female only', () => {
+		const male = referenceSpeakersFor(reps, referenceGroupFor('male'));
+		const female = referenceSpeakersFor(reps, referenceGroupFor('female'));
+		const androgynous = referenceSpeakersFor(reps, referenceGroupFor('androgynous'));
+
+		expect(male).toHaveLength(2);
+		expect(female).toHaveLength(2);
+		expect(androgynous).toHaveLength(4);
+
+		const femaleSpread = spread(f0, female);
+		const androgynousSpread = spread(f0, androgynous);
+		expect(androgynousSpread.speakers).toBe(4);
+		expect(androgynousSpread.q10).toBeLessThan(femaleSpread.q10);
 	});
 });
