@@ -26,7 +26,7 @@ import { AcousticSpace, type Features } from '$lib/space';
 import { TakeStore } from '$lib/storage';
 
 import { openHelp, VERDICT_HELP } from './help';
-import { fmt, METRICS } from './metrics';
+import { fmt, isSelectionResolved, METRICS } from './metrics';
 import { snapshot as snap, type LanguageOption, type State, type Theme } from './studio.svelte';
 import type {
 	Clip,
@@ -1514,11 +1514,17 @@ export function mountStudio(state: State): () => void {
 	}
 	function snapshotOwn(): Snapshot | null {
 		if (!state.ownFull) return null;
+		const resolved = isSelectionResolved(
+			state.ranges.own,
+			state.resolvedOwnRange,
+			state.own,
+			state.ownFull
+		);
 		return {
 			takeId: state.ownTakeId ?? null,
 			detail: state.ownFull,
-			measurement: state.own,
-			range: state.ranges.own,
+			measurement: resolved ? state.own : state.ownFull,
+			range: resolved ? state.resolvedOwnRange : null,
 			words: state.words.own,
 			pcm: state.ownPCM,
 			name: state.ownName,
@@ -1532,12 +1538,12 @@ export function mountStudio(state: State): () => void {
 		setOwn(t.detail, t.name, t.id, t.pcm, t.url, false);
 		state.ownTakeId = t.takeId;
 		state.ownLanguage = t.language;
-		state.own = t.measurement || t.detail;
-		state.ranges.own = t.range;
-		state.resolvedOwnRange =
-			t.range && t.measurement && t.measurement !== t.detail ? t.range : null;
+		const resolved = Boolean(t.range && t.measurement && t.measurement !== t.detail);
+		state.own = resolved ? t.measurement! : t.detail;
+		state.ranges.own = resolved ? t.range : null;
+		state.resolvedOwnRange = resolved ? t.range : null;
 		state.words.own = t.words;
-		signal.setRange('own', t.range, t.range ? state.own : null);
+		signal.setRange('own', state.ranges.own, state.ranges.own ? state.own : null);
 		signal.live = false;
 		state.liveClock = null;
 		map.live = false;
