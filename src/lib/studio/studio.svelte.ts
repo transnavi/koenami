@@ -171,6 +171,8 @@ export class StudioState {
 	/* The two voices' distance in the voice map's space; the controller computes it while the
 	   map is still its own. */
 	distance = $state<number | null>(null);
+	/* Registered by the controller to clear the listener's selected waveform range from any view. */
+	clearOwnRange: (() => void) | null = null;
 
 	/* Show one of the studio's dialogs. They are still in the template body, so this finds
 	   them by id; each dialog opening as a component replaces its call with its own ref. */

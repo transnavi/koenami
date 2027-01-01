@@ -1,6 +1,8 @@
 import { AXES } from '@app/math';
 import { m } from '@app/paraglide/messages';
 import {
+	formatDelta,
+	formatRange,
 	indicator,
 	METRICS,
 	referenceGroupFor,
@@ -88,5 +90,27 @@ describe('reference group band selection', () => {
 		const androgynousSpread = spread(f0, androgynous);
 		expect(androgynousSpread.speakers).toBe(4);
 		expect(androgynousSpread.q10).toBeLessThan(femaleSpread.q10);
+	});
+});
+
+describe('selection-scoped metric formatting', () => {
+	it('formats range spans to two decimal places', () => {
+		expect(formatRange([0.4, 1.25])).toBe('0.40–1.25s');
+		expect(formatRange([0, 3.5])).toBe('0.00–3.50s');
+	});
+
+	it('formats signed deltas with typographic minus and metric precision', () => {
+		expect(formatDelta(194, 180, 0)).toBe('+14');
+		expect(formatDelta(166, 180, 0)).toBe('−14');
+		expect(formatDelta(180.2, 180, 0)).toBe('0');
+		expect(formatDelta(14.8, 15.6, 1)).toBe('−0.8');
+		expect(formatDelta(16.4, 15.6, 1)).toBe('+0.8');
+		expect(formatDelta(15.62, 15.6, 1)).toBe('0.0');
+	});
+
+	it('returns null when either selection or full-take value is missing', () => {
+		expect(formatDelta(null, 180, 0)).toBeNull();
+		expect(formatDelta(180, undefined, 0)).toBeNull();
+		expect(formatDelta(Number.NaN, 180, 0)).toBeNull();
 	});
 });

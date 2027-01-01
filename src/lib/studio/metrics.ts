@@ -39,6 +39,24 @@ export type Measured = { features: Features };
 
 export const fmt = (v: unknown, n = 0) => (finite(v) ? v.toFixed(n) : '—');
 
+/* Compact time-span label for a selected waveform range, matching the signal toolbar. */
+export function formatRange(range: readonly [number, number]): string {
+	return `${range[0].toFixed(2)}–${range[1].toFixed(2)}s`;
+}
+
+/* Signed difference between a selection's measurement and the full recording's measurement,
+   formatted to the metric's precision with a typographic minus sign; null if either is missing. */
+export function formatDelta(
+	value: number | null | undefined,
+	full: number | null | undefined,
+	n = 0
+): string | null {
+	if (!finite(value) || !finite(full)) return null;
+	const rounded = Number((value - full).toFixed(n));
+	if (rounded === 0) return (0).toFixed(n);
+	return `${rounded > 0 ? '+' : '−'}${Math.abs(rounded).toFixed(n)}`;
+}
+
 // The texts resolve when read, in the page's locale.
 export const METRICS: Metric[] = (
 	['f0', 'delta_f', 'hnr', 'balance', 'pitch_span'] as MetricKey[]

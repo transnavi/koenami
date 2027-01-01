@@ -1073,6 +1073,7 @@ export function mountStudio(state: State): () => void {
 		}
 	}
 	$('range-reset').onclick = () => selectRange(signal.source, null);
+	state.clearOwnRange = () => selectRange('own', null);
 	function setLiveShapeWindow(value: unknown) {
 		map.liveShapeSeconds = clamp(Math.round(Number(value) || 5), 1, 30);
 		$<HTMLInputElement>('live-shape-window').value = String(map.liveShapeSeconds);
