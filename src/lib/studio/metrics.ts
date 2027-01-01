@@ -39,6 +39,45 @@ export type Measured = { features: Features };
 
 export const fmt = (v: unknown, n = 0) => (finite(v) ? v.toFixed(n) : '—');
 
+/* Compact time-span label for a selected waveform range, matching the signal toolbar. */
+export function formatRange(range: readonly [number, number]): string {
+	return `${range[0].toFixed(2)}–${range[1].toFixed(2)}s`;
+}
+
+/* True when two optional time ranges represent the same start and end bounds. */
+export function rangesEqual(
+	a: readonly [number, number] | null | undefined,
+	b: readonly [number, number] | null | undefined
+): boolean {
+	return Boolean(a && b && a[0] === b[0] && a[1] === b[1]);
+}
+
+/* True only when the active waveform selection has finished analyzing and matches the
+   currently displayed `own` measurement (distinct from the full recording). */
+export function isSelectionResolved(
+	range: readonly [number, number] | null | undefined,
+	resolvedRange: readonly [number, number] | null | undefined,
+	own: unknown,
+	ownFull: unknown
+): boolean {
+	return Boolean(
+		range && resolvedRange && rangesEqual(range, resolvedRange) && own && ownFull && own !== ownFull
+	);
+}
+
+/* Signed difference between a selection's measurement and the full recording's measurement,
+   formatted to the metric's precision with a typographic minus sign; null if either is missing. */
+export function formatDelta(
+	value: number | null | undefined,
+	full: number | null | undefined,
+	n = 0
+): string | null {
+	if (!finite(value) || !finite(full)) return null;
+	const rounded = Number((value - full).toFixed(n));
+	if (rounded === 0) return (0).toFixed(n);
+	return `${rounded > 0 ? '+' : '−'}${Math.abs(rounded).toFixed(n)}`;
+}
+
 // The texts resolve when read, in the page's locale.
 export const METRICS: Metric[] = (
 	['f0', 'delta_f', 'hnr', 'balance', 'pitch_span'] as MetricKey[]

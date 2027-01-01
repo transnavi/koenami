@@ -359,3 +359,74 @@ test('restoring a take with a section asks for one ranking', async ({ page, stud
 	await studio.until('!!window.voiceApp.state.similar || !!window.voiceApp.state.similarKey');
 	expect(asked.length - before).toBe(1);
 });
+
+test('selection range chip and deltas stay in sync across hold, reselect, failure and clear', async ({
+	page,
+	studio
+}) => {
+	await studio.open('/en/');
+	await studio.until(app.ready);
+	await page.locator('#upload').setInputFiles(studio.audio('own-a.wav'));
+	await studio.until(app.analysed);
+
+	// 1. Selecting a range shows the chip, deltas, and delta-annotated aria-label.
+	await selectSection(page, 0.1, 1.8);
+	await studio.until(app.rangeApplied('own'));
+	await expect(page.locator('#profile-range-reset')).toHaveText('0.10–1.80s');
+	await expect(page.locator('.indicator-delta')).toHaveCount(5);
+	await expect(page.locator('button.indicator[data-metric="f0"]')).toHaveAttribute(
+		'aria-label',
+		/vs full recording/
+	);
+
+	// 2. While a new range analysis is held, stale chip and deltas are suppressed.
+	const dispatchSection = (start: number, end: number) =>
+		page.evaluate(
+			([a, b]) => {
+				void (
+					window as unknown as {
+						voiceApp: { selectRange: (side: string, range: [number, number]) => Promise<void> };
+					}
+				).voiceApp.selectRange('own', [a, b]);
+			},
+			[start, end] as [number, number]
+		);
+	const release = await studio.measure.hold('analyze');
+	await dispatchSection(2.0, 4.0);
+	await expect(page.locator('#profile-range-reset')).toHaveCount(0);
+	await expect(page.locator('.indicator-delta')).toHaveCount(0);
+
+	// 3. Reselecting while held resolves cleanly to the latest range once released.
+	await dispatchSection(2.5, 4.5);
+	await release();
+	await expect(page.locator('#profile-range-reset')).toHaveText('2.50–4.50s');
+	await expect(page.locator('.indicator-delta')).toHaveCount(5);
+
+	// 4. Failing a new range analysis restores the prior resolved range cleanly.
+	await studio.measure.fail('Unavailable', 'analyze', 1);
+	await selectSection(page, 0.2, 1.5);
+	await expect(page.locator('#profile-range-reset')).toHaveText('2.50–4.50s');
+	await expect(page.locator('#range-label')).toHaveText('2.50–4.50s');
+
+	// 5. Persisting and reloading while a new range is pending never certifies a mismatched range.
+	await studio.measure.hold('analyze');
+	await dispatchSection(0.1, 1.8);
+	await expect(page.locator('#profile-range-reset')).toHaveCount(0);
+	await page.evaluate(() => {
+		Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+		document.dispatchEvent(new Event('visibilitychange'));
+	});
+	await studio.until(app.idle);
+	await studio.open('/en/');
+	await studio.until(app.ready + ' && ' + app.analysed);
+	await expect(page.locator('#profile-range-reset')).toHaveCount(0);
+	await expect(page.locator('.indicator-delta')).toHaveCount(0);
+
+	// 6. Selecting again and clicking the profile chip clears the selection and restores full-take metrics.
+	await selectSection(page, 0.1, 1.8);
+	await expect(page.locator('#profile-range-reset')).toHaveText('0.10–1.80s');
+	await page.locator('#profile-range-reset').click();
+	await studio.until(app.noRange('own'));
+	await expect(page.locator('#profile-range-reset')).toHaveCount(0);
+	await expect(page.locator('.indicator-delta')).toHaveCount(0);
+});

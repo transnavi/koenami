@@ -5,24 +5,45 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 
-	import { fmt } from '../metrics';
+	import { fmt, formatRange, isSelectionResolved } from '../metrics';
 	import { useStudio } from '../studio.svelte';
 	import Indicators from './Indicators.svelte';
 	import ProfileChart from './ProfileChart.svelte';
 	import Verdict from './Verdict.svelte';
 
 	const studio = useStudio();
+	let selectionRange = $derived(
+		isSelectionResolved(studio.ranges.own, studio.resolvedOwnRange, studio.own, studio.ownFull)
+			? formatRange(studio.resolvedOwnRange!)
+			: null
+	);
 </script>
 
 <aside
 	class="profile-panel"
 	class:verdict-hidden={studio.hideVerdict}
+	class:has-selection={!!selectionRange}
 	aria-label={m.profile_aria()}
 >
 	{#if !studio.hideVerdict}
 		<Verdict />
 	{/if}
-	<div class="profile-heading">{m.profile_heading()}</div>
+	<div class="profile-head">
+		<div class="profile-heading">{m.profile_heading()}</div>
+		{#if selectionRange}
+			<button
+				id="profile-range-reset"
+				type="button"
+				class="selection-chip"
+				title={m.signal_range_reset_title()}
+				aria-label={m.profile_selection_clear({ range: selectionRange })}
+				onclick={() => studio.clearOwnRange?.()}
+			>
+				<span>{selectionRange}</span>
+				<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 6 8 8m0-8-8 8" /></svg>
+			</button>
+		{/if}
+	</div>
 	<ProfileChart />
 	<div class="profile-legend">
 		<span class="self-line">{m.common_self()}</span>
@@ -49,10 +70,42 @@
 		border-right: 1px solid var(--line);
 		background: var(--surface);
 	}
-	.profile-heading {
+	.profile-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 6px;
 		margin-bottom: 3px;
+	}
+	.profile-heading {
 		font-size: 12px;
 		font-weight: 600;
+	}
+	.selection-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		padding: 1px 6px;
+		border: 1px solid color-mix(in srgb, var(--self) 45%, var(--line));
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--self) 10%, transparent);
+		color: var(--self);
+		font-size: 10px;
+		font-weight: 550;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.4;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	.selection-chip:hover {
+		background: color-mix(in srgb, var(--self) 18%, transparent);
+	}
+	.selection-chip svg {
+		width: 10px;
+		height: 10px;
+		stroke: currentColor;
+		stroke-width: 2;
+		fill: none;
 	}
 	.profile-legend {
 		display: flex;
@@ -143,6 +196,19 @@
 		:global([data-hide-verdict='1']) .profile-panel {
 			grid-template-areas: 'indicators fit';
 		}
+		.profile-panel.has-selection {
+			grid-template-areas: 'verdict verdict' 'selection selection' 'indicators fit';
+		}
+		.profile-panel.has-selection.verdict-hidden,
+		:global([data-hide-verdict='1']) .profile-panel.has-selection {
+			grid-template-areas: 'selection selection' 'indicators fit';
+		}
+		.profile-head {
+			grid-area: selection;
+			justify-content: flex-start;
+			margin: 0;
+		}
+		.profile-panel:not(.has-selection) .profile-head,
 		.profile-heading,
 		.profile-legend {
 			display: none;

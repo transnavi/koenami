@@ -1,8 +1,12 @@
 import { AXES } from '@app/math';
 import { m } from '@app/paraglide/messages';
 import {
+	formatDelta,
+	formatRange,
 	indicator,
+	isSelectionResolved,
 	METRICS,
+	rangesEqual,
 	referenceGroupFor,
 	referenceGroupLabel,
 	referenceSpeakersFor,
@@ -88,5 +92,47 @@ describe('reference group band selection', () => {
 		const androgynousSpread = spread(f0, androgynous);
 		expect(androgynousSpread.speakers).toBe(4);
 		expect(androgynousSpread.q10).toBeLessThan(femaleSpread.q10);
+	});
+});
+
+describe('selection-scoped metric formatting', () => {
+	it('formats range spans to two decimal places', () => {
+		expect(formatRange([0.4, 1.25])).toBe('0.40–1.25s');
+		expect(formatRange([0, 3.5])).toBe('0.00–3.50s');
+	});
+
+	it('formats signed deltas with typographic minus and metric precision', () => {
+		expect(formatDelta(194, 180, 0)).toBe('+14');
+		expect(formatDelta(166, 180, 0)).toBe('−14');
+		expect(formatDelta(180.2, 180, 0)).toBe('0');
+		expect(formatDelta(14.8, 15.6, 1)).toBe('−0.8');
+		expect(formatDelta(16.4, 15.6, 1)).toBe('+0.8');
+		expect(formatDelta(15.62, 15.6, 1)).toBe('0.0');
+	});
+
+	it('returns null when either selection or full-take value is missing', () => {
+		expect(formatDelta(null, 180, 0)).toBeNull();
+		expect(formatDelta(180, undefined, 0)).toBeNull();
+		expect(formatDelta(Number.NaN, 180, 0)).toBeNull();
+	});
+
+	it('compares optional time ranges by exact bounds', () => {
+		expect(rangesEqual([0.1, 1.8], [0.1, 1.8])).toBe(true);
+		expect(rangesEqual([0.1, 1.8], [2.0, 4.0])).toBe(false);
+		expect(rangesEqual([0.1, 1.8], null)).toBe(false);
+		expect(rangesEqual(null, null)).toBe(false);
+	});
+
+	it('only marks a selection resolved when the active range matches the resolved analysis', () => {
+		const full = { features: { f0: 180 } };
+		const slice = { features: { f0: 194 } };
+		// Resolved range matches active range and distinct slice detail
+		expect(isSelectionResolved([0.1, 1.8], [0.1, 1.8], slice, full)).toBe(true);
+		// Pending range: active range updated, resolved range cleared or still pointing to prior range
+		expect(isSelectionResolved([2.0, 4.0], null, slice, full)).toBe(false);
+		expect(isSelectionResolved([2.0, 4.0], [0.1, 1.8], slice, full)).toBe(false);
+		// Cleared range or identical own/ownFull objects
+		expect(isSelectionResolved(null, [0.1, 1.8], slice, full)).toBe(false);
+		expect(isSelectionResolved([0.1, 1.8], [0.1, 1.8], full, full)).toBe(false);
 	});
 });
