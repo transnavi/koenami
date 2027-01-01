@@ -44,6 +44,27 @@ export function formatRange(range: readonly [number, number]): string {
 	return `${range[0].toFixed(2)}–${range[1].toFixed(2)}s`;
 }
 
+/* True when two optional time ranges represent the same start and end bounds. */
+export function rangesEqual(
+	a: readonly [number, number] | null | undefined,
+	b: readonly [number, number] | null | undefined
+): boolean {
+	return Boolean(a && b && a[0] === b[0] && a[1] === b[1]);
+}
+
+/* True only when the active waveform selection has finished analyzing and matches the
+   currently displayed `own` measurement (distinct from the full recording). */
+export function isSelectionResolved(
+	range: readonly [number, number] | null | undefined,
+	resolvedRange: readonly [number, number] | null | undefined,
+	own: unknown,
+	ownFull: unknown
+): boolean {
+	return Boolean(
+		range && resolvedRange && rangesEqual(range, resolvedRange) && own && ownFull && own !== ownFull
+	);
+}
+
 /* Signed difference between a selection's measurement and the full recording's measurement,
    formatted to the metric's precision with a typographic minus sign; null if either is missing. */
 export function formatDelta(

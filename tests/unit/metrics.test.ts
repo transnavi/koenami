@@ -4,7 +4,9 @@ import {
 	formatDelta,
 	formatRange,
 	indicator,
+	isSelectionResolved,
 	METRICS,
+	rangesEqual,
 	referenceGroupFor,
 	referenceGroupLabel,
 	referenceSpeakersFor,
@@ -112,5 +114,25 @@ describe('selection-scoped metric formatting', () => {
 		expect(formatDelta(null, 180, 0)).toBeNull();
 		expect(formatDelta(180, undefined, 0)).toBeNull();
 		expect(formatDelta(Number.NaN, 180, 0)).toBeNull();
+	});
+
+	it('compares optional time ranges by exact bounds', () => {
+		expect(rangesEqual([0.1, 1.8], [0.1, 1.8])).toBe(true);
+		expect(rangesEqual([0.1, 1.8], [2.0, 4.0])).toBe(false);
+		expect(rangesEqual([0.1, 1.8], null)).toBe(false);
+		expect(rangesEqual(null, null)).toBe(false);
+	});
+
+	it('only marks a selection resolved when the active range matches the resolved analysis', () => {
+		const full = { features: { f0: 180 } };
+		const slice = { features: { f0: 194 } };
+		// Resolved range matches active range and distinct slice detail
+		expect(isSelectionResolved([0.1, 1.8], [0.1, 1.8], slice, full)).toBe(true);
+		// Pending range: active range updated, resolved range cleared or still pointing to prior range
+		expect(isSelectionResolved([2.0, 4.0], null, slice, full)).toBe(false);
+		expect(isSelectionResolved([2.0, 4.0], [0.1, 1.8], slice, full)).toBe(false);
+		// Cleared range or identical own/ownFull objects
+		expect(isSelectionResolved(null, [0.1, 1.8], slice, full)).toBe(false);
+		expect(isSelectionResolved([0.1, 1.8], [0.1, 1.8], full, full)).toBe(false);
 	});
 });

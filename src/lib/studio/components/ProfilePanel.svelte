@@ -5,19 +5,24 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 
-	import { fmt, formatRange } from '../metrics';
+	import { fmt, formatRange, isSelectionResolved } from '../metrics';
 	import { useStudio } from '../studio.svelte';
 	import Indicators from './Indicators.svelte';
 	import ProfileChart from './ProfileChart.svelte';
 	import Verdict from './Verdict.svelte';
 
 	const studio = useStudio();
-	let selectionRange = $derived(studio.ranges.own ? formatRange(studio.ranges.own) : null);
+	let selectionRange = $derived(
+		isSelectionResolved(studio.ranges.own, studio.resolvedOwnRange, studio.own, studio.ownFull)
+			? formatRange(studio.resolvedOwnRange!)
+			: null
+	);
 </script>
 
 <aside
 	class="profile-panel"
 	class:verdict-hidden={studio.hideVerdict}
+	class:has-selection={!!selectionRange}
 	aria-label={m.profile_aria()}
 >
 	{#if !studio.hideVerdict}
@@ -179,7 +184,7 @@
 			grid-row: 2;
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
-			grid-template-areas: 'verdict verdict' 'selection selection' 'indicators fit';
+			grid-template-areas: 'verdict verdict' 'indicators fit';
 			align-items: stretch;
 			gap: 6px;
 			overflow: visible;
@@ -189,6 +194,13 @@
 		}
 		.profile-panel.verdict-hidden,
 		:global([data-hide-verdict='1']) .profile-panel {
+			grid-template-areas: 'indicators fit';
+		}
+		.profile-panel.has-selection {
+			grid-template-areas: 'verdict verdict' 'selection selection' 'indicators fit';
+		}
+		.profile-panel.has-selection.verdict-hidden,
+		:global([data-hide-verdict='1']) .profile-panel.has-selection {
 			grid-template-areas: 'selection selection' 'indicators fit';
 		}
 		.profile-head {
@@ -196,7 +208,7 @@
 			justify-content: flex-start;
 			margin: 0;
 		}
-		.profile-head:not(:has(.selection-chip)),
+		.profile-panel:not(.has-selection) .profile-head,
 		.profile-heading,
 		.profile-legend {
 			display: none;

@@ -8,6 +8,7 @@
 		fmt,
 		formatDelta,
 		indicator,
+		isSelectionResolved,
 		METRICS,
 		spread,
 		type Indicator,
@@ -21,7 +22,7 @@
 	// live measurement.
 	let spreads = $derived(METRICS.map((metric) => spread(metric, studio.referenceSpeakers)));
 	let selectionActive = $derived(
-		Boolean(studio.ranges.own && studio.own && studio.ownFull && studio.own !== studio.ownFull)
+		isSelectionResolved(studio.ranges.own, studio.resolvedOwnRange, studio.own, studio.ownFull)
 	);
 	let rows = $derived(
 		spreads.map((s) => {
@@ -57,12 +58,15 @@
 	<!-- Keyed by metric, so a button stays the same element across updates and keeps focus. -->
 	{#each rows as row (row.spread.metric.key)}
 		{@const { metric } = row.spread}
-		{@const title = m.indicator_title({
+		{@const baseTitle = m.indicator_title({
 			label: metric.label,
 			own: fmt(row.own, metric.n),
 			ref: fmt(row.ref, metric.n),
 			unit: metric.unit
 		})}
+		{@const title = row.delta
+			? `${baseTitle} · ${m.profile_delta_title({ delta: row.delta, unit: metric.unit })}`
+			: baseTitle}
 		<button
 			class="indicator"
 			data-metric={metric.key}

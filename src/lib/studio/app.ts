@@ -1026,8 +1026,12 @@ export function mountStudio(state: State): () => void {
 		if (state.recording) return;
 		const full = side === 'own' ? state.ownFull : state.refFull;
 		if (!full) return;
+		const prevRange = state.ranges[side];
+		const prevDetail = side === 'own' ? state.own : state.ref;
+		const prevResolved = side === 'own' ? state.resolvedOwnRange : null;
 		const token = ++state.rangeToken[side];
 		state.ranges[side] = range;
+		if (side === 'own') state.resolvedOwnRange = null;
 		signal.setRange(side, range);
 		updateRangeLabel();
 		renderWords();
@@ -1062,14 +1066,33 @@ export function mountStudio(state: State): () => void {
 				detail.offset = range[0];
 			}
 			if (token !== state.rangeToken[side]) return;
-			if (side === 'own') state.own = detail;
-			else state.ref = detail;
+			if (side === 'own') {
+				state.own = detail;
+				state.resolvedOwnRange = range;
+			} else state.ref = detail;
 			signal.setRange(side, range, detail);
 			updateMap();
 			updateDistance();
 			if (side === 'own') refreshNearOrder();
 		} catch (e) {
-			if (token === state.rangeToken[side]) notify((e as Error).message, true);
+			if (token !== state.rangeToken[side]) return;
+			if (side === 'own') {
+				const restoreRange = prevResolved;
+				state.ranges.own = restoreRange;
+				state.resolvedOwnRange = restoreRange;
+				state.own = restoreRange ? (prevDetail as Detail) : full;
+				signal.setRange('own', restoreRange, restoreRange ? state.own : null);
+			} else {
+				state.ranges.ref = prevRange;
+				state.ref = prevDetail || full;
+				signal.setRange('ref', prevRange, prevRange ? (state.ref as Detail) : null);
+			}
+			updateRangeLabel();
+			renderWords();
+			updateMap();
+			updateDistance();
+			if (side === 'own') refreshNearOrder();
+			notify((e as Error).message, true);
 		}
 	}
 	$('range-reset').onclick = () => selectRange(signal.source, null);
@@ -1222,6 +1245,7 @@ export function mountStudio(state: State): () => void {
 		state.ownPCM = pcm;
 		state.words.own = null;
 		state.ranges.own = null;
+		state.resolvedOwnRange = null;
 		signal.set('own', detail);
 		if (remember) setSignalSource('own');
 		state.liveClock = null;
@@ -1344,6 +1368,7 @@ export function mountStudio(state: State): () => void {
 			state.ownFull = { ...measured, track: state.liveTrack, duration: end };
 			state.own = measured;
 			state.ranges.own = null;
+			state.resolvedOwnRange = null;
 			state.liveClock = {
 				end: rows.at(-1)?.t || end,
 				at: performance.now(),
@@ -1509,6 +1534,8 @@ export function mountStudio(state: State): () => void {
 		state.ownLanguage = t.language;
 		state.own = t.measurement || t.detail;
 		state.ranges.own = t.range;
+		state.resolvedOwnRange =
+			t.range && t.measurement && t.measurement !== t.detail ? t.range : null;
 		state.words.own = t.words;
 		signal.setRange('own', t.range, t.range ? state.own : null);
 		signal.live = false;
@@ -1993,6 +2020,7 @@ export function mountStudio(state: State): () => void {
 		state.ownName = '';
 		state.ownId = null;
 		state.ranges.own = null;
+		state.resolvedOwnRange = null;
 		state.words.own = null;
 		state.liveClock = null;
 		signal.set('own', null);

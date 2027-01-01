@@ -72,6 +72,8 @@ export class StudioState {
 	refFull = $state.raw<Detail | null>(null);
 	refPCM = $state.raw<PCM | null>(null);
 	ranges = $state<Record<Side, [number, number] | null>>({ own: null, ref: null });
+	/* The own-voice range whose analysis has resolved into `own`; null while pending or cleared. */
+	resolvedOwnRange = $state<[number, number] | null>(null);
 	words = $state<Record<Side, Words | null>>({ own: null, ref: null });
 	custom = $state.raw<Clip[]>([]);
 	imported = $state.raw<Clip[]>([]);
