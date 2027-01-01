@@ -3,14 +3,15 @@
 How the studio's closest-to-you order turns distances into a ranking of reference speakers, and
 whether that ranking follows a deliberate change of voice. It builds on
 `jvs-similarity.md`, which chose the representation: the layer-3 timbre descriptor
-(`perception.timbre`, originally `wavlm-l3-int8-v2`; the studio now ships the distilled
-`student-l3-v1` model evaluated in `timbre-student.md` with the same 0.75 blend). Aggregate results are in
-`ranking-library.json` (from `research_ranking.py`) and `ranking-voice-changes.json` (from
-`research_voice_changes.py`); each records the sha256 of the script that wrote it.
+(`perception.timbre`, descriptor `wavlm-l3-int8-v2`). All tables and aggregate JSONs here
+(`ranking-library.json` from `research_ranking.py`, `ranking-voice-changes.json` from
+`research_voice_changes.py`; each records the sha256 of the script that wrote it) evaluate that
+layer-3 teacher index; the studio now ships the distilled `student-l3-v1` model evaluated in
+`timbre-student.md` with the same 0.75 blend.
 
 ## Data
 
-- The shipped timbre index and the Japanese library: the five measures of every plotted clip,
+- The `wavlm-l3-int8-v2` timbre index and the Japanese library: the five measures of every plotted clip,
   standardised the way the studio's `AcousticSpace` does it (one representative clip per speaker
   chosen as `representatives()` in `src/lib/score.ts` does, median centre, IQR / 1.349 scale with
   the same floors).
